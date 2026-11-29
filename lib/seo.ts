@@ -17,10 +17,11 @@ const org = {
   '@id': `${siteUrl}#org`,
   name: brand.name,
   url: siteUrl,
-  email: brand.email,
-  telephone: brand.phone,
-  address: { '@type': 'PostalAddress', addressLocality: brand.city.replace(/, IN$/, ''), addressCountry: 'IN' },
-  sameAs: [brand.instagram, brand.youtube, brand.linkedin],
+  // contact fields appear only once they are filled in (lib/content.ts)
+  ...(brand.email ? { email: brand.email } : {}),
+  ...(brand.phone ? { telephone: brand.phone } : {}),
+  address: { '@type': 'PostalAddress', ...(brand.city !== 'India' ? { addressLocality: brand.city.replace(/, IN$/, '') } : {}), addressCountry: 'IN' },
+  sameAs: [brand.instagram, brand.youtube, brand.linkedin].filter(Boolean),
 };
 
 const offer = (price: number, name: string) => ({

@@ -1,7 +1,7 @@
 // #start, pricing and FAQ. The two card rows (#start previews and the SamarthX One passes)
 // are client components; everything else here is static markup on existing classes.
 import { plans, faq, cta, brand, start } from '@/lib/content';
-import { SplitTitle, Arrow, ext } from './Work';
+import { SplitTitle, Arrow, ext, AddOns } from './Work';
 import StartCards from './StartCards';
 import PlanCards from './PlanCards';
 
@@ -72,6 +72,7 @@ export function Pricing() {
           </ul>
           <p className="rc__f">{plans.trialNote}</p>
         </div>
+        <AddOns />
         <ul className="pc__tags" aria-label="Good to know">
           {plans.trust.map((t) => (
             <li className="chip" key={t}>

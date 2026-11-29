@@ -263,6 +263,7 @@ function initBugsAndDuck() {
   const mail = qs('[data-foot-mail]', foot)!;
   const mailK = qs('[data-foot-mail-k]', foot)!;
   on(mail, 'click', async () => {
+    if (!person.email) return void window.dispatchEvent(new CustomEvent('consult:open', { detail: { from: 'email' } }));
     const ok = await copyText(person.email);
     if (!ok) return;
     flashCursor('copied!');

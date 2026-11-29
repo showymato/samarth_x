@@ -1,5 +1,6 @@
 import { play, journey } from '@/lib/content';
 import { SplitTitle, Rich, ext } from './Work';
+import { Lines } from './ui';
 import Arcade from './Arcade';
 
 export function Play() {
@@ -84,9 +85,7 @@ export function Journey() {
       <div className="wrap jr__head">
         <div>
           <span className="eyebrow">{journey.eyebrow}</span>
-          <SplitTitle id="tl-t" className="sec-title" label={`${journey.titlePre} ${journey.titleSerif} ${journey.titlePost}`}>
-            {journey.titlePre} <span className="serif">{journey.titleSerif}</span> {journey.titlePost}
-          </SplitTitle>
+          <Lines id="tl-t" lines={journey.lines} />
         </div>
         <p className="sec-lede" data-reveal="">
           <Rich parts={journey.lede} />
@@ -99,15 +98,15 @@ export function Journey() {
             <div className="gx__now">
               <span className="gx__head">HEAD →</span>
               <div className="gx__ver">
-                <span className="gx__vv">v</span>
+                <span className="gx__vv">ch.</span>
                 <span className="gx__num" data-gx-ver>
-                  {cs[0].v.slice(1)}
+                  {cs[0].v}
                 </span>
               </div>
               <p className="gx__meta">
                 <span data-gx-date>{cs[0].date}</span>
                 <span className="gx__pill" data-gx-type data-type={cs[0].type}>
-                  {cs[0].type}
+                  {journey.lanes[cs[0].lane]}
                 </span>
               </p>
             </div>
@@ -139,7 +138,8 @@ export function Journey() {
                   className={`cm cm--${c.type === 'pre-release' ? 'pre' : c.type} cm--${c.lane} ${i % 2 ? 'cm--down' : 'cm--up'}${i === 0 ? ' is-on' : ''}`}
                   data-cm=""
                   data-lane={c.lane}
-                  data-v={c.v.slice(1)}
+                  data-v={c.v}
+                  data-label={journey.lanes[c.lane]}
                   data-date={c.date}
                   data-type={c.type}
                   style={{ ['--i' as string]: i, ['--lane' as string]: laneN[c.lane] }}
@@ -152,7 +152,7 @@ export function Journey() {
                         {c.v}
                         {c.vSmall && <small>{c.vSmall}</small>}
                       </span>
-                      <span className="cm__type">{c.type}</span>
+                      <span className="cm__type">{journey.lanes[c.lane]}</span>
                       <code className="cm__sha">{sha(c.v + c.title)}</code>
                     </div>
                     <h3 className="cm__title">{c.title}</h3>
@@ -167,6 +167,11 @@ export function Journey() {
                         </li>
                       ))}
                     </ul>
+                    {c.mentor && (
+                      <p className="cm__say">
+                        <span>mentor</span> <q className="note">{c.mentor}</q>
+                      </p>
+                    )}
                   </article>
                 </li>
               ))}
@@ -180,12 +185,12 @@ export function Journey() {
                 <article className="cm__card">
                   <div className="cm__top">
                     <span className="cm__v">{journey.next.v}</span>
-                    <span className="cm__type">unreleased</span>
+                    <span className="cm__type">what’s next</span>
                     <code className="cm__sha">???????</code>
                   </div>
                   <h3 className="cm__title">{journey.next.title}</h3>
                   <p className="cm__org">
-                    branch: <span>{journey.next.branch}</span>
+                    next: <span>{journey.next.branch}</span>
                   </p>
                   <ul className="cm__notes">
                     {journey.next.notes.map(([k, t]) => (

@@ -81,13 +81,14 @@ export function FutureOverlay({ side }: { side: Side }) {
   return (
     <svg className={`ax__over ax__over--${side}`} viewBox={`0 0 289 ${VB_H}`} overflow="visible" aria-hidden="true" focusable="false">
       {/* x-ray callouts: three lobes on the right, heart + arms on the left */}
-      {RIGHT_CALLOUTS.map((p, i) => (
+      {/* calmer hero: two lobes on the right, the heart on the left, two chips */}
+      {RIGHT_CALLOUTS.slice(0, 2).map((p, i) => (
         <Callout key={i} x={300} y={p.y} from={p.from} label={c[i][0]} text={side === 'eng' ? c[i][1] : c[i][2]} align="start" side={side} />
       ))}
-      {LEFT_CALLOUTS.map((p, i) => (
+      {LEFT_CALLOUTS.slice(0, 1).map((p, i) => (
         <Callout key={i} x={EDGE_L} y={p.y} from={p.from} label={c[i + 3][0]} text={side === 'eng' ? c[i + 3][1] : c[i + 3][2]} align="end" side={side} />
       ))}
-      {futures.chips[side].map((t, i) => (
+      {futures.chips[side].slice(0, 2).map((t, i) => (
         <Chip key={t + i} y={CHIP_Y[i]} text={t} i={i} side={side} />
       ))}
       <g className="ax-p ax-p--label" data-hide-only="">

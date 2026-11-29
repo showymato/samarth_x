@@ -78,7 +78,7 @@ export default function Footer() {
             </p>
           </div>
           <div className="foot__main">
-            <a className="foot__hire" href={footer.hireHref} target="_blank" rel="noopener" data-cursor="free">
+            <a className="foot__hire" href={footer.hireHref} {...ext(footer.hireHref)} data-cursor="free">
               <span>{footer.hire}</span>
               <span className="eyes">
                 <span className="eye" />
@@ -91,25 +91,28 @@ export default function Footer() {
               {footer.title2pre} <span className="serif">{footer.title2serif}</span> {footer.title2post}
             </h2>
             <button className="foot__mail" type="button" data-foot-mail data-cursor="copy">
-              <span className="foot__mail-t">{person.email}</span>
+              <span className="foot__mail-t">{person.email || 'book a free consultation'}</span>
               <span className="foot__mail-k" data-foot-mail-k>
-                click to copy
+                {person.email ? 'click to copy' : '15 minutes · parents welcome'}
               </span>
             </button>
           </div>
           <nav className="foot__grid" aria-label="Elsewhere">
-            {footer.cols.map((c) => (
+            {footer.cols
+              .map((c) => ({ ...c, links: c.links.filter((l) => !!l.href) }))
+              .filter((c) => c.links.length > 0)
+              .map((c) => (
               <div className="foot__col" key={c.h}>
                 <h3>{c.h}</h3>
                 {c.links.map((l) => (
                   <a
                     key={l.label}
                     href={l.href}
-                    {...(l.ext ? ext(l.href) : l.href.startsWith('#') ? { 'data-foot-jump': '' } : {})}
+                    {...(l.ext ? ext(l.href) : l.href.startsWith('#') && !l.href.startsWith('#book') ? { 'data-foot-jump': '' } : {})}
                     data-cursor={l.cursor}
                   >
                     {l.label}
-                    <i>{l.ext ? '↗' : l.href.startsWith('#') ? '↑' : '↗'}</i>
+                    <i>{l.ext || l.href.startsWith('#book') ? '↗' : l.href.startsWith('#') ? '↑' : '↗'}</i>
                   </a>
                 ))}
               </div>
@@ -150,7 +153,7 @@ export default function Footer() {
           ))}
         </div>
         <span className="dock__sep" aria-hidden="true" />
-        <a className="dock__cta" href={footer.dockCtaHref} target="_blank" rel="noopener" data-cursor="free">
+        <a className="dock__cta" href={footer.dockCtaHref} {...ext(footer.dockCtaHref)} data-cursor="free">
           {footer.dockCta}{' '}
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

@@ -261,7 +261,7 @@ function Pass({ c, i, view, children }: { c: Cycle; i: number; view: View; child
         <h3 className="xc__title">{c.headline}</h3>
         <p className="xc__blurb">{c.desc}</p>
         <div className="xc__ctas">
-          <a className="xc__cta" href={c.href} target="_blank" rel="noopener" data-cursor="enroll">
+          <a className="xc__cta" href={c.href} {...(c.href.startsWith('#') ? {} : { target: '_blank', rel: 'noopener' })} data-cursor="enroll">
             {c.cta} <CtaArrow />
           </a>
         </div>

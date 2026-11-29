@@ -315,8 +315,8 @@ export function initHero(): { prepare: () => DOMRect; play: (fromLoader: boolean
       const w = stage.clientWidth;
       const h = stage.clientHeight;
       return who === 'client'
-        ? { x: rand(0.12, 0.34) * w, y: rand(0.16, 0.42) * h }
-        : { x: rand(0.6, 0.74) * w, y: rand(0.22, 0.5) * h };
+        ? { x: rand(0.03, 0.13) * w, y: rand(0.3, 0.4) * h } // left of the speech bubble, never on it
+        : { x: rand(0.64, 0.74) * w, y: rand(0.36, 0.42) * h }; // below the wordmark, clear of the callouts
     };
     gsap.set(Object.values(curs), { autoAlpha: 1 });
     Object.entries(curs).forEach(([k, el]) => gsap.set(el, spot(k)));
@@ -344,8 +344,9 @@ export function initHero(): { prepare: () => DOMRect; play: (fromLoader: boolean
         };
         type();
       });
-      gsap.delayedCall(3.4, () => el.classList.add('is-quiet'));
-      gsap.delayedCall(3.6, step);
+      // unhurried: each line stays readable, then a pause before the reply
+      gsap.delayedCall(4.4, () => el.classList.add('is-quiet'));
+      gsap.delayedCall(6.2, step);
     };
     ScrollTrigger.create({ trigger: hx, start: 'top top', end: 'bottom top', onToggle: (s) => (visible = s.isActive) });
     step();
@@ -369,7 +370,7 @@ export function initHero(): { prepare: () => DOMRect; play: (fromLoader: boolean
         gsap.fromTo(says, { scale: 0.9 }, { scale: 1, duration: 0.55, ease: 'back.out(1.7)' });
       });
     };
-    const id = window.setInterval(next, 6500);
+    const id = window.setInterval(next, 9000);
     site.cleanups.push(() => window.clearInterval(id));
   }
 

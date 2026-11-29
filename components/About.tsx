@@ -236,7 +236,7 @@ export default function About() {
               <br />
               {about.card[2]}
             </span>
-            <em>{person.email}</em>
+            <em>{person.email || 'free consultation · tap'}</em>
           </div>
 
           <div className="dk dk--key" data-type="key" tabIndex={0} role="button" data-cursor="press" aria-label="Escape key">

@@ -270,3 +270,67 @@ Replaces the halftone DPI loader. Scope: the loader and its handoff into the her
 **Files:** `components/Loader.tsx`, `lib/behaviors/loader.ts` (rewritten), new `app/loader.css`; `lib/behaviors/hero.ts` (from the loader, the wordmark is handed over in place instead of tipping in), `lib/behaviors/index.ts` (call signature), `app/additions.css` (old loader styles removed), `app/globals.css` (import), `lib/content.ts` (`loader` copy).
 
 **Verified** (production build, headless Chrome, frames stepped with virtual time at 1440 / 768 / 390): wordmark handoff lands on the hero's pixels; full and short forms; delayed hero image → waiting state → "enter now" → opens when ready; blocked image → opens normally; Escape mid-intro; reduced motion; no console errors; all #start / pricing interactions unchanged afterwards.
+
+---
+
+## 2026-11-29 · Mentorship-first restructure (premium mentorship & coaching experience)
+
+The existing identity is unchanged: the hero composition, loader, wordmark, git-graph journey, desk, wall, arcade and footer, plus all tokens, fonts and motion vocabulary. The page now leads with the mentor.
+
+**Page order** (`app/page.tsx`): hero → short version → receipts → **#mentorship** → **#mentors** → **#coaching** → #start (free tools) → **#programs** → **#match** → **#week** → #timeline (journey) → **#difference** → #work (app demos) → **#parents** → **#trust** → #pricing (+ add-ons) → #faq → #play → #about → **#consult** → footer. Bold = new.
+
+**New files**
+- `lib/mentorship.ts`: all copy for the new sections. The `commitments` object holds the plan facts (2 × 1:1 a month, weekly re-plan, 24h doubts, 52+ tests, 12 reports, quarterly PTM) and every new section reads them from there.
+- `components/{Experience,Mentors,Coaching,Programs,Match,Week,Difference,Parents,Trust,Finale,Consult,ui}.tsx`, `app/mentorship.css`.
+- `Consult.tsx` is a single consultation sheet (`<dialog>`) that any section opens with `openConsult({...})`. It collects nothing itself: it builds the existing WhatsApp (`WHATSAPP_URL`) and lead-form (`lead('consultation', …)`) links.
+
+**Changed**
+- Hero: role line "your ambition. your mentor. your way forward."; new lede; CTAs "find your mentor" → `#match` and "explore mentorship" → `#mentorship`. The cursor chat over the hero now shows the mentorship loop between a student and their mentor: messages, a session, weekly targets, feedback and a recommendation.
+- Journey: rewritten as the 8-chapter year (confused → mentor → plan → hard chapters → bad mock → confidence → final exam → next chapter). Lanes are named "the student / the hard parts / the mentor", each card ends with a handwritten mentor note, and the HUD shows `ch. 01` plus the lane name instead of semver.
+- Work: the "pick your battlefield" bench was replaced by the program explorer. The add-ons list moved under Pricing (`AddOns`). The `p-jee/p-neet/p-olympiad` anchors still exist inside #programs.
+- Dock: mentorship · programs · plans · faq. Skip link → #mentorship. FAQ "How are mentors selected?" now summarises the trust section.
+
+**Honesty rules followed**
+- No live classes, centres, results, ranks, selections, testimonials or enrolment figures. #coaching says SamarthX works *alongside* school/coaching.
+- Mentor profiles are **illustrative** (Mentor A–H, generic backgrounds, no institution names, typographic portraits instead of faces). Each card and the gallery footnote say so.
+- Workspace, dashboards, week, journey and scores are labelled illustrative/sample. Match says plainly that it is a suggestion, not automated matching.
+- #trust includes a ledger that sorts every claim on the page into commitments / illustrations / "not shown until verified".
+
+**To confirm before launch**
+- `trust.selectionConfirmed` (lib/mentorship.ts): the 5-step mentor selection process and the 4 evaluation checks are written by me. They show a "being finalised" label until you set this to `true`. Keep the FAQ answer in step (`{{CONFIRM_MENTOR_PROCESS}}`).
+- Week: "1:1 on alternate Sundays" and "in-app check-ins every other day" are how the 2 × 1:1 commitment is drawn. Change them if the real cadence differs.
+- Replace the illustrative mentor profiles with verified ones (`mentors.people`) when available, and update `mentors.disclaimer`.
+
+**Verified** (headless Chrome against `next dev`; `next build` passes, TypeScript clean)
+- 1440 and 390 widths: no document overflow. Every new interaction was exercised: workspace autoplay to step 5, mentor filter (FLIP) and expand, all 4 match steps, week "fell behind" plus target checkboxes, difference slider, parent/student switch, comparison modes, program switching, trust ledger, consultation sheet (opens, builds the WhatsApp link).
+- `prefers-reduced-motion`: workspace shows its final state, the finale paths are drawn, and nothing animates.
+- No new console errors. The 15 "GSAP target not found" warnings also appear on the previous version.
+- **Not checked:** real touch-device drag on the mentor gallery, screen-reader pass, and Lighthouse.
+
+---
+
+## 2026-11-29 · Polish pass: calmer hero, no visible placeholders, no dead links
+
+**Hero, calmer** (same composition)
+- Callouts cut from 5 to 3 (frontal lobe, occipital lobe, heart) and chips from 4 to 2 (`components/Futures.tsx`). Sparkles cut from 9 to 4.
+- Formula doodles and gears sit at ~45% opacity (`app/mentorship.css`, "hero: a calmer first screen").
+- The cursor chat is slower (a reply every ~6 s) and stays in its own zones, off the wordmark and the speech bubble. The speech bubble changes every 9 s.
+- Headline on three lines: your ambition. / your mentor. / your way *forward*.
+- Tablet (721–1040px): no speech bubble, because it would cover the CTAs. Up to 1180px: no tiny chips or label.
+- Phones: only the figure, the wordmark and the message (no cursor tags, callouts, chips or sparkles).
+
+**Loopholes closed**
+- **Contact values are now declared once at the top of `lib/content.ts`** (EMAIL, PHONE, WHATSAPP, CITY, INSTAGRAM, YOUTUBE, LINKEDIN, SCHOLARSHIP_DATE, FORM_URL). A value still holding `{{…}}` is never printed. Instead:
+  - links that need the form or WhatsApp become `#book-<offer>`, which opens the consultation sheet with the offer pre-filled ("about: the free diagnostic test").
+  - the city shows "India" and the scholarship date shows "date announced soon".
+  - socials, email and phone are hidden (footer column, terminal, JSON-LD). Email-copy buttons open the sheet instead.
+  - the sheet shows only the channels that are set. With none set, it says booking opens very soon instead of offering dead buttons.
+  - fill in the values and every link goes live automatically.
+- `{{CONFIRM}}` markers moved from visible text into code comments (refund, GST, trial, referral). The unanswered "Hindi or English medium?" FAQ is commented out until it is answered.
+- Hash links no longer open new tabs (footer, dock, plan cards, programs).
+- Accessibility: the mentor gallery track is keyboard-focusable and announces "N mentor profiles shown" instead of re-reading every card. The parent/student switch announces the view change.
+
+**Verified:** desktop and phone show 0 `{{` in page text, 0 placeholder hrefs and no overflow. The page has 20 `#book-…` links, and clicking one opens the sheet with the right offer. Hero checked at 1440 / 1024 / 768 / 390. `next build` passes; no console errors.
+
+**2026-11-29 · Confirmed by the owner:** 7-day full refund on the first payment, "prices incl. GST", ₹1 trial (7 days, one real 1:1, no auto-debit) and the Study Buddy / squad referral discounts. Their `{{CONFIRM}}` markers are removed.
+Still open: scholarship tiers (`{{CONFIRM_SCHOLARSHIP_TIERS}}`, shown as "illustrative" until `funnel.scholarshipConfirmed = true`), the mentor selection process (`trust.selectionConfirmed`), the "Hindi or English medium?" FAQ, and the contact values at the top of `lib/content.ts`.

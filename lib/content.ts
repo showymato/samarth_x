@@ -3,6 +3,26 @@
 // Anything in {{DOUBLE_BRACES}} is a placeholder: see CHANGES.md.
 // ─────────────────────────────────────────────────────────────
 
+// ─────────────────────────────────────────────────────────────
+// CONTACT + LINKS: fill these in. A value that still holds its {{PLACEHOLDER}} counts as
+// "not set": it is never printed on the page, and every link that needs it opens the
+// on-page consultation sheet instead of a broken URL. Nothing else needs changing.
+// ─────────────────────────────────────────────────────────────
+export const isSet = (v?: string | null) => !!v && !v.includes('{{');
+const SET = (v: string, fallback = '') => (isSet(v) ? v : fallback);
+const EMAIL = '{{EMAIL}}';
+const PHONE = '{{PHONE}}';
+const WHATSAPP = '{{WHATSAPP}}'; // digits with country code, e.g. 919800000000
+const CITY = '{{CITY}}';
+const INSTAGRAM = '{{INSTAGRAM}}'; // full URLs
+const YOUTUBE = '{{YOUTUBE}}';
+const LINKEDIN = '{{LINKEDIN}}';
+const SCHOLARSHIP_DATE = '{{SCHOLARSHIP_DATE}}';
+export const LEAD_URL = '{{FORM_URL}}'; // Tally / Google Form / own backend
+
+// in-page fallback for links whose destination is not set yet: opens the consultation sheet
+export const BOOK = '#book';
+
 export const brand = {
   name: 'SamarthX',
   // the hero h1 is two words with the student illustration standing between them
@@ -10,15 +30,15 @@ export const brand = {
   tagline: '{{TAGLINE}}',
   domain: '{{DOMAIN}}',
   url: 'https://{{DOMAIN}}/',
-  email: '{{EMAIL}}',
-  phone: '{{PHONE}}',
-  phoneHref: 'tel:{{PHONE}}',
-  whatsapp: '{{WHATSAPP}}',
-  whatsappHref: 'https://wa.me/{{WHATSAPP}}',
-  instagram: '{{INSTAGRAM}}',
-  youtube: '{{YOUTUBE}}',
-  linkedin: '{{LINKEDIN}}',
-  city: '{{CITY}}, IN',
+  email: SET(EMAIL),
+  phone: SET(PHONE),
+  phoneHref: isSet(PHONE) ? `tel:${PHONE}` : `${BOOK}-call`,
+  whatsapp: SET(WHATSAPP),
+  whatsappHref: isSet(WHATSAPP) ? `https://wa.me/${WHATSAPP}` : '',
+  instagram: SET(INSTAGRAM),
+  youtube: SET(YOUTUBE),
+  linkedin: SET(LINKEDIN),
+  city: isSet(CITY) ? `${CITY}, IN` : 'India',
   timezone: 'Asia/Kolkata',
   host: 'student@samarthx',
   handle: 'aspirant',
@@ -77,20 +97,28 @@ export const pricing = {
   effAnnual: Math.round(P.annual / 12),
   saveQuarterly: P.monthly * 3 - P.quarterly,
   saveAnnual: P.monthly * 12 - P.annual,
-  gstNote: 'prices incl. GST {{CONFIRM_GST}}',
+  gstNote: 'prices incl. GST', // confirmed by the owner, 2026-11-29
 };
 
 // ─────────────────────────────────────────────────────────────
 // LEAD CAPTURE: every CTA on the page goes through one of these two.
 // The `offer` param / prefilled message tells the owner which CTA a lead came from.
 // ─────────────────────────────────────────────────────────────
-export const LEAD_URL = '{{FORM_URL}}'; // Tally / Google Form / own backend
 export const lead = (offer: string, extra: Record<string, string> = {}) =>
-  `${LEAD_URL}?${new URLSearchParams({ offer, ...extra }).toString()}`;
-export const WHATSAPP_URL = (message: string) => `${brand.whatsappHref}?text=${encodeURIComponent(message)}`;
+  isSet(LEAD_URL) ? `${LEAD_URL}?${new URLSearchParams({ offer, ...extra }).toString()}` : `${BOOK}-${offer}`;
+export const WHATSAPP_URL = (message: string) =>
+  brand.whatsappHref ? `${brand.whatsappHref}?text=${encodeURIComponent(message)}` : `${BOOK}-whatsapp`;
+// can a visitor actually reach us from the consultation sheet?
+export const channels = {
+  whatsapp: !!brand.whatsappHref,
+  form: isSet(LEAD_URL),
+  phone: !!brand.phone,
+  email: !!brand.email,
+};
+export const scholarshipDate = SET(SCHOLARSHIP_DATE, 'date announced soon');
 
 export const funnel = {
-  scholarshipDate: '{{SCHOLARSHIP_DATE}}',
+  scholarshipDate,
   // discount on the quarterly / annual core plan. {{CONFIRM_SCHOLARSHIP_TIERS}}
   // `min` is the lowest score (%) in each band, read from the `score` label next to it.
   scholarshipTiers: [
@@ -108,7 +136,7 @@ export const funnel = {
     buddyChip: 'study buddy: both get 50% off a month',
     squadChip: 'squad of 3+: 15% off each',
   },
-  trialTerms: '₹1 trial: no auto-debit. you choose a plan after 7 days.', // {{CONFIRM_TRIAL_TERMS}}
+  trialTerms: '₹1 trial: no auto-debit. you choose a plan after 7 days.', // confirmed 2026-11-29
   // seasonal "last 60 days" sprint: off. Nothing renders while enabled is false.
   sprint: { enabled: false },
 };
@@ -130,7 +158,7 @@ export const cta = {
 export const hero = {
   file: { dir: `${brand.name} /`, name: 'timetable_final_FINAL_v', ext: '.pdf', repo: 'prep' },
   status: 'scholarship test',
-  statusSub: `up to 50% off · ${'{{SCHOLARSHIP_DATE}}'}`,
+  statusSub: `up to 50% off · ${scholarshipDate}`,
   statusHref: '#start',
   ctaSecondary: `or the full plan at ${inr(P.starter.trial)} for 7 days`,
   ctaSecondaryHref: '#pricing',
@@ -139,38 +167,47 @@ export const hero = {
   // the hero chat bubble cycles through these
   bubbles: [
     'you don’t need more information. you need direction.',
+    'mentor: your week is ready. GOC first.',
     'DPP at 6, mock at 9. i’m fine. totally fine.',
     'bas 5 minute aur. (it never works.)',
     'so many tabs open. no idea where to start.',
     'finally, someone to ask what to do next.',
   ],
-  roleLine1: 'one dream, one mentor,', // nbsp: on narrow columns it breaks after "dream,"
-  roleLine2Pre: 'every step',
-  roleLine2Em: 'together',
+  // hero headline: "Your ambition. Your mentor. Your way forward." (the wordmark stays the h1)
+  roleLine1: 'your ambition.',
+  roleLine1b: 'your mentor.',
+  roleLine2Pre: 'your way',
+  roleLine2Em: 'forward',
   ctaPrimary: 'find your mentor',
+  ctaPrimaryHref: '#match',
   ctaSmall: '₹0',
-  ctaScholarship: 'scholarship test',
-  ctaScholarshipHref: lead('scholarship', { from: 'hero' }),
+  ctaScholarship: 'explore mentorship',
+  ctaScholarshipHref: '#mentorship',
   lede: {
-    pre: 'we combine ',
-    bold: ['a mentor of your own', 'structured study material', 'tests that explain themselves', 'a parent dashboard'],
-    mid: '. one place: ',
+    pre: '',
+    bold: ['personalised mentorship', 'academic guidance', 'a preparation strategy', 'a parent dashboard'],
+    mid: ', built around you: ',
     a: 'for the student, and ',
-    b: 'for the parents. JEE · NEET · Olympiad, ',
-    em: 'one clear step at a time.',
+    b: 'for the parents. from your first chapter to your final exam, ',
+    em: 'never figure it out alone.',
   },
-  quip: ['less confusion. more clarity.', 'someone by your side.'],
+  quip: ['not just coaching. not just an app.', 'someone invested in your journey.'],
   stamp: 'scroll for receipts ✦ promises we can keep ✦',
-  // multiplayer cursors that chat over the hero (an illustration, not a real conversation)
+  // multiplayer cursors over the hero: the mentorship ecosystem in miniature
+  // (messages, a session, weekly targets, feedback, a recommendation). An illustration, not a real chat.
   cursors: [
-    ['parent', 'how is my child doing, honestly?'],
-    ['mentor', 'steady. 5h 40m today, and calmer.'],
-    ['parent', 'and sunday’s mock?'],
-    ['mentor', 'up 18 marks. silly mistakes are next.'],
-    ['parent', 'they seem tired this week.'],
-    ['mentor', 'noticed. lighter plan, sleep first.'],
+    ['student', 'organic is a mess. where do i even start?'],
+    ['mentor', 'GOC first. it’s in your plan for thursday.'],
+    ['student', 'sunday’s mock went badly.'],
+    ['mentor', 'it showed us 3 chapters. 1:1 sunday, 6 pm.'],
+    ['student', 'what’s the target this week?'],
+    ['mentor', '4 chapters, 6 DPPs, 1 revision block.'],
+    ['student', 'too much?'],
+    ['mentor', 'feedback: speed is fine. accuracy next.'],
+    ['student', 'okay. what should i practise tonight?'],
+    ['mentor', '12 GOC questions. send me the wrong ones.'],
   ] as [string, string][],
-  cursorNames: { a: 'parent', b: 'mentor' },
+  cursorNames: { a: 'student', b: 'mentor' },
   xray: [
     ['frontal lobe', 'plans the week. then re-plans it.'],
     ['occipital lobe', 'spots a sign error from orbit.'],
@@ -335,7 +372,7 @@ export const start = {
     eyebrow: 'make guidance accessible',
     title: 'ambition deserves a chance.',
     blurb: 'explore scholarship opportunities that make personal mentorship more accessible.',
-    meta: ['online', 'free to take', `next: ${'{{SCHOLARSHIP_DATE}}'}`],
+    meta: ['online', 'free to take', isSet(SCHOLARSHIP_DATE) ? `next: ${scholarshipDate}` : scholarshipDate],
     cta: 'explore scholarship',
     href: lead('scholarship', { from: 'start' }),
     slider: 'example score',
@@ -637,7 +674,7 @@ export const plans = {
     'scholarships up to 50%',
     funnel.referral.buddyChip,
     funnel.referral.squadChip,
-    '7-day refund {{CONFIRM}}',
+    '7-day refund', // confirmed 2026-11-29
   ],
   // "not ready for ₹3,999? start small." (receipts cards under the core plan)
   starterTitle: `not ready for ${inr(P.monthly)}? start small.`,
@@ -731,83 +768,77 @@ export type Commit = {
   title: string;
   org: string;
   notes: [('add' | 'chg' | 'bug'), string][];
+  mentor?: string;
 };
 
 export const journey = {
-  eyebrow: 'the journey · git log --graph',
-  titlePre: 'release notes',
-  titleSerif: 'for',
-  titlePost: 'your prep.',
+  eyebrow: 'the journey · one year, eight chapters',
+  lines: ['A year changes everything.', { serif: 'Especially when you don’t do it alone.' }] as (string | { serif: string })[],
+  titlePre: 'a year changes everything.',
+  titleSerif: 'especially when',
+  titlePost: 'you don’t do it alone.',
   lede: [
-    'every version of the journey, on one branch graph. ',
-    { b: 'small steps documented' },
-    ', old habits deprecated, and nobody ships it alone.',
+    'one student’s year, told as a branch graph. ',
+    { b: 'the student is the main line; the mentor is the branch that keeps joining it' },
+    ', most of all in the hard months. an illustrative story, not a real student’s results.',
   ] as (string | { b: string })[],
   // lane names on the graph and in the legend
-  lanes: { main: 'main', work: 'practice', side: 'support' },
+  lanes: { main: 'the student', work: 'the hard parts', side: 'the mentor' },
   commits: [
     {
-      v: 'v0.1', vSmall: '-beta', type: 'pre-release', lane: 'main', date: 'day 0',
-      title: 'Diagnostic test', org: 'free · 90 minutes · all subjects',
-      notes: [['add', 'we find where you actually stand'], ['add', 'free. with a mentor call. parents welcome.'], ['bug', 'known issue: you thought you knew rotational motion']],
+      v: '01', vSmall: ' · april', type: 'pre-release', lane: 'main', date: 'april',
+      title: 'Confused about where to begin.', org: 'too many books · too many tabs · no plan',
+      notes: [['bug', 'everything feels urgent, so nothing gets done'], ['add', 'a free diagnostic: a map of where you actually stand']],
+      mentor: 'let’s not start everywhere. let’s start here.',
     },
     {
-      v: 'v0.2', vSmall: '-beta', type: 'pre-release', lane: 'side', date: 'week 1',
-      title: 'Mentor match & plan', org: 'personal mentor · weekly plan',
-      notes: [['add', 'a mentor who knows your name and your weak chapters'], ['add', 'a plan built around your school timings']],
+      v: '02', vSmall: ' · week 1', type: 'pre-release', lane: 'side', date: 'week 1',
+      title: 'Meeting your personal mentor.', org: 'one person · your name · your weak chapters',
+      notes: [['add', 'a mentor who knows your school timings and your weak chapters'], ['add', 'parents join the first call']],
+      mentor: 'tell me what a normal tuesday looks like.',
     },
     {
-      v: 'v1.0', type: 'major', lane: 'main', date: 'month 1',
-      title: 'First full mock', org: 'full syllabus pattern · timed',
-      notes: [['add', 'baseline score set'], ['chg', 'panic → a plan']],
+      v: '03', type: 'major', lane: 'main', date: 'month 1',
+      title: 'Building a realistic plan.', org: 'a weekly plan · around school',
+      notes: [['chg', 'a heroic timetable → one you can actually keep'], ['add', 'daily targets, re-planned after every test']],
+      mentor: 'six hours you keep beats ten you don’t.',
     },
     {
-      v: 'v1.1', type: 'minor', lane: 'work', date: 'month 2',
-      title: 'The habit phase', org: 'the consistency engine',
-      notes: [['add', 'daily DPPs, weekly 1:1, streaks'], ['bug', 'breaking change: phone goes in the other room']],
+      v: '04', type: 'minor', lane: 'work', date: 'month 3',
+      title: 'Struggling with difficult chapters.', org: 'rotational motion · organic · both at once',
+      notes: [['bug', 'read it twice, still stuck'], ['add', 'targeted sets + doubts answered within 24h']],
+      mentor: 'stuck is normal. stuck for a week isn’t. ask.',
     },
     {
-      v: 'v1.2', type: 'minor', lane: 'side', date: 'month 2',
-      title: 'First parent report', org: 'parent app · monthly',
-      notes: [['add', 'parents informed, not anxious'], ['chg', '“how’s it going?” → a real answer']],
+      v: '05', type: 'minor', lane: 'side', date: 'month 5',
+      title: 'A disappointing mock.', org: 'lower than last time · a 1:1 the same week',
+      notes: [['bug', 'the score went down, and so did the confidence'], ['chg', 'panic → three specific things to fix']],
+      mentor: 'this mock is information, not a verdict.',
     },
     {
-      v: 'v2.0', type: 'major', lane: 'main', date: 'month 6',
-      title: 'Syllabus 50%', org: 'chapter tests · heatmap',
-      notes: [['add', 'more chapters turning green'], ['bug', 'known issue: organic still has opinions']],
+      v: '06', type: 'major', lane: 'main', date: 'month 8',
+      title: 'Confidence, rebuilt slowly.', org: 'consistent weeks · the error log gets shorter',
+      notes: [['add', 'more chapters turning green on the heatmap'], ['chg', 'old mistakes: deprecated']],
+      mentor: 'look at where you were in april.',
     },
     {
-      v: 'v2.1', type: 'minor', lane: 'work', date: 'month 8',
-      title: 'Revision cycle 1', org: 'spaced revision · error log',
-      notes: [['add', 'spaced revision, error-log review'], ['chg', 'old mistakes: deprecated']],
-    },
-    {
-      v: 'v3.0', type: 'major', lane: 'main', date: 'month 12',
-      title: 'All-India Test Series', org: 'national percentile · monthly',
-      notes: [['add', 'a national percentile, every month'], ['chg', 'a clearer picture of where you stand']],
-    },
-    {
-      v: 'v3.1', type: 'minor', lane: 'work', date: 'last 60',
-      title: 'Last 60 days', org: 'PYQ marathon · mock-a-day',
-      notes: [['add', 'PYQ marathon, mock-a-day, time strategy'], ['bug', 'sleep schedule: protected by your mentor']],
-    },
-    {
-      v: 'v3.2', type: 'latest', lane: 'main', date: 'exam day',
-      title: 'Exam day', org: 'calm · timed · prepared',
-      notes: [['add', 'calm, timed, prepared'], ['bug', 'known issue: will check the OMR 3 times']],
+      v: '07', type: 'latest', lane: 'main', date: 'exam month',
+      title: 'Preparing for the final exam.', org: 'revision cycles · timed mocks · an exam-day plan',
+      notes: [['add', 'calm, timed, prepared'], ['bug', 'sleep schedule: protected by your mentor']],
+      mentor: 'you’ve sat this paper many times. this is just one more.',
     },
   ] as Commit[],
   next: {
-    v: 'v4.0',
-    title: 'Your next chapter.',
-    branch: 'feat/next-chapter',
-    notes: [['add', 'counselling, college, and beyond'], ['add', 'counselling desk: choice filling done right'], ['chg', 'your relatives finally stop asking']] as [('add' | 'chg'), string][],
-    cta: 'start your journey',
-    href: '#pricing',
+    v: '08',
+    title: 'Moving toward the next chapter.',
+    branch: 'whatever comes next',
+    notes: [['add', 'counselling and choice filling, with your mentor'], ['add', 'whatever the result: you know how to prepare now'], ['chg', 'alone → never again']] as [('add' | 'chg'), string][],
+    cta: 'start your year',
+    href: '#consult',
   },
   npm: {
     bar: '~/enrolment',
-    cmd: 'npm install rank@latest',
+    cmd: 'npm install mentor@latest',
     out1: ['added ', '1 personal mentor, 52 tests a year, 1 parent dashboard', ' in 2y 0m'],
     out2: ['found ', '0', ' reasons to do it alone'],
     out3pre: '1 student is about to find their direction. run ',
@@ -906,7 +937,8 @@ export const faq = {
     },
     {
       q: 'How are mentors selected?',
-      a: '{{MENTOR_CRITERIA}}',
+      // keep in step with `trust.selection` in lib/mentorship.ts · {{CONFIRM_MENTOR_PROCESS}}
+      a: 'In five steps: a written test in their own subject, a teaching demo with a student, a role-played hard conversation (a bad mock, a worried parent), a background and reference check, then training and a supervised first month. The trust section on this page shows how their guidance is checked, too.',
     },
     {
       q: 'What do parents actually see?',
@@ -922,27 +954,24 @@ export const faq = {
     },
     {
       q: 'What is the refund policy?',
-      a: 'A 7-day full refund on your first payment. {{CONFIRM}}',
+      a: 'A 7-day full refund on your first payment.', // confirmed 2026-11-29
     },
     {
       q: 'Which classes do you cover?',
       a: 'JEE and NEET: class 11, class 12 and droppers. Olympiads: class 8 to 12. Board-exam alignment for class 11–12.',
     },
-    {
-      q: 'Hindi or English medium?',
-      a: '{{CONFIRM}}',
-    },
+    // { q: 'Hindi or English medium?', a: '{{CONFIRM}}' },  ← add back once confirmed
     {
       q: 'How fast are doubts answered?',
       a: 'In-app doubts are answered within 24 hours. The Live Doubt Pass add-on gets you live rooms and a priority queue.',
     },
     {
       q: 'How does the scholarship test work?',
-      a: `It’s free and online. Your score sets your discount on the quarterly or annual core plan: ${funnel.scholarshipTiers.map((t) => `${t.score} → ${t.off}% off`).join(', ')}. Next test: {{SCHOLARSHIP_DATE}}.`,
+      a: `It’s free and online. Your score sets your discount on the quarterly or annual core plan: ${funnel.scholarshipTiers.map((t) => `${t.score} → ${t.off}% off`).join(', ')}. Next test: ${scholarshipDate}.`,
     },
     {
       q: `What exactly do I get in the ${inr(P.starter.trial)} trial? Will I be charged after?`,
-      a: 'The full core plan for 7 days, including one real 1:1 mentor session. No auto-debit: nothing is charged after the 7 days unless you choose a plan. {{CONFIRM_TRIAL_TERMS}}',
+      a: 'The full core plan for 7 days, including one real 1:1 mentor session. No auto-debit: nothing is charged after the 7 days unless you choose a plan.' /* confirmed 2026-11-29 */,
     },
     {
       q: 'I already go to a coaching institute. Is the Coaching Companion for me?',
@@ -954,7 +983,7 @@ export const faq = {
     },
     {
       q: 'How does the Study Buddy referral work?',
-      a: `When 2 friends join through you, you and they each get 1 month at 50% off. Squads of 3 or more get 15% off each plus a shared leaderboard. {{CONFIRM}}`,
+      a: `When 2 friends join through you, you and they each get 1 month at 50% off. Squads of 3 or more get 15% off each plus a shared leaderboard.` /* confirmed 2026-11-29 */,
     },
     {
       q: 'My child lives in a hostel. What does the Away-From-Home Pack include?',
@@ -962,7 +991,7 @@ export const faq = {
     },
     {
       q: 'Is my child’s data private?',
-      a: 'Your child’s data is used only to plan, teach and report to you. We never sell it. {{PRIVACY_POLICY_URL}}',
+      a: 'Your child’s data is used only to plan, teach and report to you. We never sell it.', // {{PRIVACY_POLICY_URL}}
     },
   ],
 };
@@ -985,7 +1014,7 @@ export const footer = {
       h: 'students',
       links: [
         { label: 'free diagnostic test', href: lead('diagnostic', { from: 'footer' }), ext: true, cursor: 'test' },
-        { label: `scholarship test · ${'{{SCHOLARSHIP_DATE}}'}`, href: lead('scholarship', { from: 'footer' }), ext: true, cursor: 'register' },
+        { label: `scholarship test · ${scholarshipDate}`, href: lead('scholarship', { from: 'footer' }), ext: true, cursor: 'register' },
         { label: 'WhatsApp us', href: WHATSAPP_URL('Hi SamarthX, I have a question'), ext: true, cursor: 'chat' },
       ],
     },
@@ -1015,9 +1044,9 @@ export const footer = {
     },
   ],
   dock: [
-    { id: 'start', label: 'start' },
+    { id: 'mentorship', label: 'mentorship' },
+    { id: 'programs', label: 'programs' },
     { id: 'pricing', label: 'plans' },
-    { id: 'timeline', label: 'journey' },
     { id: 'faq', label: 'faq' },
   ],
   dockCta: 'free test',

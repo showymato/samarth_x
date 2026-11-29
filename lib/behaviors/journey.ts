@@ -99,12 +99,13 @@ export function initJourney() {
     const c = cms[Math.min(i, n - 1)];
     const isNext = i >= n;
     const v = isNext ? (next.querySelector('.cm__v')?.textContent || '').replace(/^v/, '') : c.dataset.v!;
-    const date = isNext ? 'soon' : c.dataset.date!;
+    const date = isNext ? 'and then' : c.dataset.date!;
     const type = isNext ? 'unreleased' : c.dataset.type!;
+    const label = isNext ? 'what’s next' : c.dataset.label || type;
     gsap.fromTo(hud.ver, { yPercent: 70 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'expo.out' });
     hud.ver.textContent = v;
     hud.date.textContent = date;
-    hud.type.textContent = type;
+    hud.type.textContent = label;
     hud.type.dataset.type = type;
     hud.num.textContent = String(Math.min(i, n - 1) + 1).padStart(2, '0');
     hud.year.textContent = date;

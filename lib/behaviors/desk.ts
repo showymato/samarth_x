@@ -324,6 +324,10 @@ export function initDesk() {
         openLightbox([{ src: el.dataset.full!, cap: el.dataset.cap! }]);
         break;
       case 'card':
+        if (!person.email) {
+          window.dispatchEvent(new CustomEvent('consult:open', { detail: { from: 'email' } }));
+          break;
+        }
         copyText(person.email).then((ok) => {
           if (!ok) return;
           flashCursor('copied!');

@@ -120,45 +120,14 @@ export default function Work() {
         })}
       </div>
 
-      <div className="wrap bench">
-        <div className="bench__head">
-          <h3 className="eyebrow">{work.bench.title}</h3>
-          <p>{work.bench.head}</p>
-        </div>
-        <div className="bench__grid">
-          {work.bench.cards.map((c) => {
-            const M = mocks[c.mock];
-            return (
-              <article className="bench__card" id={c.id} key={c.id} style={{ ['--accent' as string]: c.accent }} data-reveal="">
-                <div className="bench__vis">
-                  <M />
-                </div>
-                <div className="bench__info">
-                  <span className="bench__role">{c.role}</span>
-                  <h3 className="bench__title">{c.title}</h3>
-                  <p className="bench__blurb">{c.blurb}</p>
-                  <ul className="bench__tags">
-                    {c.tags.map((t) => (
-                      <li className="chip" key={t}>
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pc__links">
-                    {c.links.map((l) => (
-                      <a className="pc__link" href={l.href} {...ext(l.href)} data-cursor="open" key={l.label}>
-                        {l.label} <Arrow />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
+    </section>
+  );
+}
 
-      <div className="wrap more">
+// add-ons (shown under pricing): the core plan covers everything, these are optional extras
+export function AddOns() {
+  return (
+      <div className="more" id="addons">
         <div className="more__head">
           <h3 className="eyebrow">{work.more.title}</h3>
           <p>{work.more.head}</p>
@@ -179,6 +148,5 @@ export default function Work() {
           ))}
         </ul>
       </div>
-    </section>
   );
 }

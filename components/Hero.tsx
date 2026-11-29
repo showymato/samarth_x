@@ -55,15 +55,10 @@ const Spec = ({ t, below }: { t: string; below?: boolean }) => (
 
 // [left %, top %, size px, delay s, glyph]
 const SPARKLES: [number, number, number, number, string][] = [
-  [8, 6, 18, 0, '✦'],
-  [27, 46, 14, 1.2, '♡'],
-  [44, 30, 22, 0.5, '✦'],
-  [58, 52, 12, 2.1, '✧'],
-  [66, 34, 16, 1.6, '✦'],
-  [79, 44, 20, 0.9, '♡'],
-  [91, 30, 14, 2.6, '✧'],
-  [36, 62, 16, 3.0, '✦'],
-  [72, 66, 12, 0.3, '✧'],
+  [8, 6, 16, 0, '✦'],
+  [44, 30, 18, 0.5, '✦'],
+  [79, 44, 16, 0.9, '♡'],
+  [91, 30, 12, 2.6, '✧'],
 ];
 
 function Chars({ word }: { word: string }) {
@@ -389,16 +384,18 @@ function HeroLayer({ code }: { code?: boolean }) {
           <p className="hx__role" data-spec="">
             {hero.roleLine1}
             <br />
+            {hero.roleLine1b}
+            <br />
             {hero.roleLine2Pre} <em>{hero.roleLine2Em}</em>.
             {code && <Spec t="p · Geist 500 · 40/1.02 · -0.045em" />}
           </p>
           <div className="hx__ctas" data-spec="flex · gap 10px">
-            <a className="hx__btn hx__btn--ink" href={cta.diagnosticHref} target="_blank" rel="noopener" data-cursor="free">
+            <a className="hx__btn hx__btn--ink" href={hero.ctaPrimaryHref} data-cursor="match">
               <span>{hero.ctaPrimary}</span>
               <small>{hero.ctaSmall}</small>
               <ArrowIcon />
             </a>
-            <a className="hx__btn" href={hero.ctaScholarshipHref} target="_blank" rel="noopener" data-cursor="register">
+            <a className="hx__btn" href={hero.ctaScholarshipHref} data-cursor="explore">
               <span>{hero.ctaScholarship}</span>
               <TestIcon />
             </a>

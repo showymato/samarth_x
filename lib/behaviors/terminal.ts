@@ -40,7 +40,7 @@ const link = (href: string, label: string) => `<a href="${href}" target="_blank"
 const disclaimer = (year: number | null) =>
   `<span class="dim">estimate based on ${year ?? esc(predictor.year)} data, not a guarantee.</span>`;
 const handoff = (exam: string, score: string) =>
-  `want your college list? send your score → ${link(WHATSAPP_URL(`Predict my college: exam ${exam}, score ${score}, category __, state __`), person.whatsapp)}`;
+  `want your college list? send your score → ${link(WHATSAPP_URL(`Predict my college: exam ${exam}, score ${score}, category __, state __`), person.whatsapp || "ask a mentor")}`;
 const fmt = (n: number) => Math.round(n).toLocaleString('en-IN');
 
 function predict(args: string[]): string {
@@ -168,15 +168,26 @@ ${link(lead('challenge', { from: 'terminal' }), 'join the challenge →')}`,
       .map((f, i) => `<b>Q${String(i + 1).padStart(2, '0')}</b> ${esc(f.q)}\n    <span class="dim">${esc(f.a)}</span>`)
       .join('\n'),
   contact: async () => {
-    const ok = await copyText(person.email);
+    const ok = person.email ? await copyText(person.email) : false;
     if (ok) toast(`copied <b>${esc(person.email)}</b>`);
-    return `  <b>call</b>       <a href="${person.phoneHref}">${esc(person.phone)}</a> <span class="dim">· a real mentor picks up</span>
-  <b>whatsapp</b>   <a href="${person.whatsappHref}" target="_blank" rel="noopener">${esc(person.whatsapp)}</a>
-  <b>email</b>      ${ok ? '<span class="ok">copied</span> ' : ''}${esc(person.email)}`;
+    const rows = [
+      person.phone && `  <b>call</b>       <a href="${person.phoneHref}">${esc(person.phone)}</a> <span class="dim">· a real mentor picks up</span>`,
+      person.whatsapp && `  <b>whatsapp</b>   <a href="${person.whatsappHref}" target="_blank" rel="noopener">${esc(person.whatsapp)}</a>`,
+      person.email && `  <b>email</b>      ${ok ? '<span class="ok">copied</span> ' : ''}${esc(person.email)}`,
+    ].filter(Boolean);
+    return rows.length
+      ? rows.join('\n')
+      : `  <b>book</b>       <a href="#book-contact">a free 15-minute mentor consultation</a> <span class="dim">· parents welcome</span>`;
   },
-  socials: `  <b>instagram</b>  <a href="${person.instagram}" target="_blank" rel="noopener">${esc(person.instagram)}</a>
-  <b>youtube</b>    <a href="${person.youtube}" target="_blank" rel="noopener">${esc(person.youtube)}</a>
-  <b>linkedin</b>   <a href="${person.linkedin}" target="_blank" rel="noopener">${esc(person.linkedin)}</a>`,
+  socials: () =>
+    [
+      ['instagram', person.instagram],
+      ['youtube', person.youtube],
+      ['linkedin', person.linkedin],
+    ]
+      .filter(([, u]) => u)
+      .map(([k, u]) => `  <b>${k.padEnd(10)}</b> <a href="${u}" target="_blank" rel="noopener">${esc(u)}</a>`)
+      .join('\n') || '<span class="dim">socials are coming soon.</span>',
   'git status': `on branch <b>feat/next-chapter</b>
 your branch is ahead of 'origin/kal-se-pakka' by 42 days.
 

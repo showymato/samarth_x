@@ -72,6 +72,7 @@ export function initSmallBits() {
   on(document, 'click', async (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-copy-email]');
     if (!btn) return;
+    if (!person.email) return void window.dispatchEvent(new CustomEvent('consult:open', { detail: { from: 'email' } }));
     const ok = await copyText(person.email);
     flashCursor(ok ? 'copied!' : 'hmm, try again');
     toast(ok ? `copied <b>${person.email}</b>` : person.email);
