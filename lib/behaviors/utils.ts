@@ -100,12 +100,16 @@ export async function copyText(text: string) {
 }
 
 /* ---------- smooth scroll ---------- */
+export const NAV_CLEAR = 84;
+
 export function scrollToTarget(target: string | HTMLElement | number, opts: { offset?: number; immediate?: boolean } = {}) {
   const el = typeof target === 'string' ? (target === '#top' ? 0 : qs(target)) : target;
   if (el === null) return;
-  if (site.lenis) site.lenis.scrollTo(el as HTMLElement | number, { offset: opts.offset ?? 0, duration: 1.5, immediate: opts.immediate });
+  // element targets land just below the floating header (components/Nav.tsx)
+  const offset = opts.offset ?? (typeof el === 'number' ? 0 : -NAV_CLEAR);
+  if (site.lenis) site.lenis.scrollTo(el as HTMLElement | number, { offset, duration: 1.5, immediate: opts.immediate });
   else if (typeof el === 'number') window.scrollTo({ top: el, behavior: 'smooth' });
-  else (el as HTMLElement).scrollIntoView({ behavior: 'smooth' });
+  else window.scrollTo({ top: (el as HTMLElement).getBoundingClientRect().top + window.scrollY + offset, behavior: reducedMotion() ? 'auto' : 'smooth' });
 }
 
 export function kolkataTime(d = new Date()) {

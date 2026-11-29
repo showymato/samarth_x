@@ -282,43 +282,6 @@ function HeroLayer({ code }: { code?: boolean }) {
       {...(code ? { 'aria-hidden': true, inert: true } : { 'data-hx-design': '' })}
     >
       {!code && <Worlds />}
-      <div className="hx__bar">
-        <p className="hx__file" data-spec="cwd · git:(main) · pushed on a friday">
-          <span className="hx__file-d">
-            <svg className="hx__file-ic" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M5.5 1.5v13M10.5 1.5v13M1.5 5.5h13M1.5 10.5h13" />
-            </svg>
-            <span className="hx__file-dir">{hero.file.dir}</span>
-            <button className="hx__file-name" type="button" data-file data-cursor="save">
-              {hero.file.name}<b data-file-v>7</b>
-              <small>{hero.file.ext}</small>
-            </button>
-            <svg className="hx__file-chev" viewBox="0 0 10 10" aria-hidden="true">
-              <path d="M2.5 4 5 6.5 7.5 4" />
-            </svg>
-          </span>
-          <span className="hx__file-c" aria-hidden="true">
-            <i>~/</i>{hero.file.repo}{' '}
-            <span>
-              git:(<b>main</b>)
-            </span>{' '}
-            <em>✓</em>
-          </span>
-          {code && <Spec t="cwd · git:(main) · pushed on a friday" below />}
-        </p>
-        <p className="hx__status" data-spec="status · dot pulses every 2s">
-          <i className="hx__dot" aria-hidden="true" />
-          <a href={hero.statusHref} data-cursor="start">
-            {hero.status} <span className="hx__sub">{hero.statusSub}</span>
-          </a>
-          {code && <Spec t="status · dot pulses every 2s" below />}
-        </p>
-        <p className="hx__clock" data-spec="time · Asia/Kolkata">
-          {person.city} <time data-clock>10:00</time>
-          {code && <Spec t="time · Asia/Kolkata" below />}
-        </p>
-      </div>
-
       <div className="hx__stage">
         <h1 className="hx__name" data-spec="" aria-label={person.name}>
           <Chars word={person.wordmark[0]} /> <Chars word={person.wordmark[1]} />
@@ -565,7 +528,7 @@ function HeroLayer({ code }: { code?: boolean }) {
 
 export default function Hero() {
   return (
-    <header className="hx" id="top" data-edge="">
+    <header className={person.heroWordmark ? 'hx' : 'hx hx--noname'} id="top" data-edge="">
       <HeroLayer />
       <HeroLayer code />
       <div

@@ -196,7 +196,7 @@ export function initAspirant() {
   /* ── never cover hero text: hide any callout/chip/label that would overlap it at this width ── */
   const pieces = qsa<SVGGElement>('.ax-p', ax);
   const words = () =>
-    qsa('.hx__layer--design :is(.hx__left, .hx__right, .hx__bar) :is(p, a, button), .hx__layer--design .hx__ch, .hx__layer--design .hx__say', hx)
+    qsa('.hx__layer--design :is(.hx__left, .hx__right) :is(p, a, button), .hx__layer--design .hx__ch, .hx__layer--design .hx__say', hx)
       .map((el) => el.getBoundingClientRect())
       .filter((b) => b.width && b.height);
   const M = 10;

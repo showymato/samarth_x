@@ -84,7 +84,7 @@ export function initHero(): { prepare: () => DOMRect; play: (fromLoader: boolean
     window.getSelection()?.removeAllRanges();
     follow(fromEvent(e));
   };
-  const interactive = 'a, button, input, textarea, select, label, [data-file], .fb, .hx__split, [data-ax]';
+  const interactive = 'a, button, input, textarea, select, label, .fb, .hx__split, [data-ax]';
   on(split, 'pointerdown', (e) => {
     if ((e.target as HTMLElement).closest('.hx__tag')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -222,8 +222,10 @@ export function initHero(): { prepare: () => DOMRect; play: (fromLoader: boolean
     const fA = mH.fontBoundingBoxAscent || nf * 0.9;
     const fD = mH.fontBoundingBoxDescent || nf * 0.22;
     const lh = nf * 0.84;
+    const noName = hx.classList.contains('hx--noname');
     const nameTop = name.offsetTop;
-    const baseline = nameTop + (lh - (fA + fD)) / 2 + fA;
+    // no wordmark: the figure may start right at the top of the stage
+    const baseline = noName ? 0 : nameTop + (lh - (fA + fD)) / 2 + fA;
     const capH = mH.actualBoundingBoxAscent || nf * 0.71;
     const xH = mx.actualBoundingBoxAscent || nf * 0.53;
     const desc = mp.actualBoundingBoxDescent || nf * 0.15;
@@ -236,9 +238,10 @@ export function initHero(): { prepare: () => DOMRect; play: (fromLoader: boolean
     // full-length cut-out: head just under the name, legs hidden behind the yellow strip
     const ratio = person.cutoutW / person.cutoutH;
     const visible = person.cutoutVisible ?? 0.76; // share of the figure above the yellow strip
-    const figTop0 = baseline + desc * 0.3;
+    const figTop0 = noName ? 30 : baseline + desc * 0.3; // a little air under the header
     let cardH = (sr.height - figTop0) / visible;
-    cardH = Math.min(cardH, (centerCol * (person.cutoutMaxCol ?? 0.9)) / ratio);
+    // with the wordmark gone there's room, so the figure may take more of the centre column
+    cardH = Math.min(cardH, (centerCol * (noName ? 0.98 : person.cutoutMaxCol ?? 0.9)) / ratio);
     const w = cardH * ratio;
     const meb = -(cardH * (1 - visible));
     const figTop = sr.height - meb - cardH;
@@ -398,7 +401,7 @@ export function initHero(): { prepare: () => DOMRect; play: (fromLoader: boolean
       return;
     }
     if (reducedMotion()) {
-      const all = qsa('.hx__ch, .hx__bar > *, .hx__left, .hx__right, .hx__me', hx);
+      const all = qsa('.hx__ch, .hx__left, .hx__right, .hx__me', hx);
       gsap.set([all, split, hint], { opacity: 1, y: 0 });
       setX(100);
   onResize(() => {
@@ -416,7 +419,6 @@ export function initHero(): { prepare: () => DOMRect; play: (fromLoader: boolean
 
   function build(fromLoader: boolean) {
     const chars = qsa('.hx__ch', hx);
-    const bar = qsa('.hx__bar > *', hx);
     const sides = qsa('.hx__left, .hx__right', hx);
     const me = qsa('.hx__me', hx);
     const say = qsa('.hx__say', hx);
@@ -426,7 +428,6 @@ export function initHero(): { prepare: () => DOMRect; play: (fromLoader: boolean
     else tl.fromTo(me, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out' }, 0.2);
     // start at 0.001 (not 0) so the browser rasterises these behind the loader, not on the reveal frame
     const o0 = fromLoader ? 0.001 : 0;
-    tl.fromTo(bar, { y: -18, opacity: o0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06 }, 0);
     // from the loader, the wordmark is handed over already in place (lib/behaviors/loader.ts builds an
     // exact copy on top of it), so it just appears underneath; otherwise the letters tip forward into place
     if (fromLoader) tl.set(chars, { opacity: 1 }, 0);

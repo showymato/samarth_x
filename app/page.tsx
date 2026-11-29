@@ -18,6 +18,7 @@ import Parents from '@/components/Parents';
 import Trust from '@/components/Trust';
 import Finale from '@/components/Finale';
 import Consult from '@/components/Consult';
+import Nav from '@/components/Nav';
 import { jsonLd } from '@/lib/seo';
 
 // The page reads as one story: who we are → what mentorship is → who mentors are → how coaching
@@ -28,6 +29,7 @@ export default function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Loader />
+      <Nav />
       <a className="skip" href="#mentorship">
         skip to mentorship
       </a>

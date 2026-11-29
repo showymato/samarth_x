@@ -1,7 +1,7 @@
 'use client';
 // #programs: choose an exam and a stage; the roadmap, subject balance, mentoring focus and the
 // sample dashboard transform in place. Same plan, same price for every program.
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { programs as P, type Exam } from '@/lib/mentorship';
 import { lead } from '@/lib/content';
 import { useTween } from '@/lib/hooks';
@@ -17,6 +17,18 @@ export default function Programs() {
   const prog = P.list.find((p) => p.id === exam)!;
   const [stageBy, setStageBy] = useState<Record<string, string>>({ jee: '11', neet: '11', olympiad: 'found' });
   const stage = prog.stages.find((s) => s.id === stageBy[exam]) ?? prog.stages[0];
+
+  // the header menus (and search) pick an exam/stage: "NEET → Droppers" lands on exactly that
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ exam: Exam; stage?: string }>).detail;
+      if (!d?.exam) return;
+      setExam(d.exam);
+      if (d.stage) setStageBy((o) => ({ ...o, [d.exam]: d.stage! }));
+    };
+    window.addEventListener('programs:select', on);
+    return () => window.removeEventListener('programs:select', on);
+  }, []);
   const key = `${exam}-${stage.id}`;
   const L = P.labels;
   const cov = useTween(stage.dash.coverage, 700);

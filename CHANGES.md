@@ -334,3 +334,40 @@ The existing identity is unchanged: the hero composition, loader, wordmark, git-
 
 **2026-11-29 · Confirmed by the owner:** 7-day full refund on the first payment, "prices incl. GST", ₹1 trial (7 days, one real 1:1, no auto-debit) and the Study Buddy / squad referral discounts. Their `{{CONFIRM}}` markers are removed.
 Still open: scholarship tiers (`{{CONFIRM_SCHOLARSHIP_TIERS}}`, shown as "illustrative" until `funnel.scholarshipConfirmed = true`), the mentor selection process (`trust.selectionConfirmed`), the "Hindi or English medium?" FAQ, and the contact values at the top of `lib/content.ts`.
+
+---
+
+## 2026-11-29 · Floating glass header
+
+`components/Nav.tsx`, `lib/nav.ts`, `app/nav.css`, mounted in `app/page.tsx`.
+
+- **Bar:** pill, 66px (56px once scrolled), paper-tinted glass with a 24px blur (30px scrolled, more opaque), hairline light edge, very soft shadow. It enters after the opening sequence hands over.
+- **Contents:** brand · JEE ▾ · NEET ▾ · Courses ▾ · Test Series · Study Material · About Us · search · Login · Get Started →. A soft pill slides behind the hovered item.
+- **Dropdowns:** one shared frosted panel morphs (position, width, height) between JEE, NEET, Courses and Login. Chevrons rotate. Hover-intent opens, ↓ moves into the panel, ↑/↓ move between links, Esc closes and returns focus, and clicking outside closes.
+- **Destinations (no invented pages):**
+  - exam and stage items go to `#programs` and switch the explorer to that exam and stage (event `programs:select`).
+  - Personal Mentorship → `#mentorship`, Preparation Strategy → `#match`.
+  - Test Series → `#p-tests`, Study Material → `#coaching`, About Us → `#trust`.
+  - Get Started → `#match`.
+  - Login: there is no app login on the web, so it opens a small card that says so and offers a free consultation.
+- **Search:** command palette (⌘/Ctrl K or `/`) over sections, programs, offers and every FAQ question, with arrow keys, Enter and match highlighting.
+- **Mobile (≤1080px):** brand, Get Started and an animated two-line menu button. The frosted sheet has expandable categories, search and login, and the page behind it is locked.
+- **Get Started colour:** its own warm-yellow token (`--nv-sun`, the hero strip's yellow), because the theme's `--yellow` token is pink.
+- **Around it:**
+  - the hero's own top bar (file · status · clock) moves down 66px (56px on phones) to sit under the header. Nothing else in the hero changed.
+  - in-page jumps now stop 84px short of their target (`NAV_CLEAR` in `lib/behaviors/utils.ts`), so headings aren't hidden under the header.
+  - the bottom dock is hidden, because the header now does its job.
+- **Verified:** 1440 / 1100 / 390 widths, no overflow, and NEET → Droppers selects exactly that and lands below the header. Keyboard flow, the search palette and reduced motion checked. `next build` passes.
+
+**2026-11-29 · Hero without the big centred wordmark.** `brand.heroWordmark = false` (lib/content.ts) adds `.hx--noname`:
+- the "samarth x" h1 is no longer painted (it stays in the page for screen readers and search). On phones its space collapses.
+- the figure now starts at the top of the stage and may take up to 84% of the centre column (`hero.ts`). The x-ray blueprint guides that measured the wordmark are hidden.
+- the opening sequence still writes the wordmark and forms the x. At the handoff it no longer glides "home": it fades and blurs out while the iris opens from its x (`loader.ts`).
+- set `heroWordmark: true` to bring the wordmark back exactly as before.
+
+**2026-11-29 · Hero top utility bar removed.** The file breadcrumb (`timetable_final_FINAL_v7.pdf` + its save-a-new-version gag), the scholarship status pill, and the city + live clock are deleted:
+- markup (`Hero.tsx`), copy (`hero.file`, `hero.statusSub`, `hero.statusHref`), the save-file logic (`cursor.ts`), and the bar's intro animation (`hero.ts`).
+- the collision-guard selector (`aspirant.ts`) and every `.hx__bar / __file* / __status / __sub / __clock` rule in `original.css` and `additions.css`.
+- kept, because the footer still uses them: `hero.status`, `.hx__dot` and the `[data-clock]` ticker.
+
+The glass header is now the first thing on the page. The hero layers start just beneath it (`.hx__layer` padding in `nav.css`). The figure starts 30px under the header and may use up to 98% of the centre gap (`hero.ts`), so at 1280–1440 it fills the hero height.

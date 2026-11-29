@@ -244,7 +244,10 @@ function sequence(root: HTMLElement, reveal: () => void, doneBase: () => void) {
   let handing = false;
   let waitStart = 0;
   let poll: gsap.core.Tween | null = null;
-  const maxR = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => Math.hypot(x - centre[0], y - centre[1]))) + 2;
+  // (with no hero wordmark the iris may open from the staged x, so cover the full diagonal)
+  const maxR = document.querySelector('.hx--noname')
+    ? Math.hypot(W, H) + 2
+    : Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => Math.hypot(x - centre[0], y - centre[1]))) + 2;
 
   const handoff = () => {
     if (handing) return;
@@ -259,8 +262,18 @@ function sequence(root: HTMLElement, reveal: () => void, doneBase: () => void) {
     bg.style.setProperty('--cy', `${centre[1]}px`);
     iris.setAttribute('cx', String(centre[0]));
     iris.setAttribute('cy', String(centre[1]));
-    // staged (narrow screens): the wordmark glides home first and the iris opens as it settles
-    const home = S !== 1;
+    // staged (narrow screens): the wordmark glides home first and the iris opens as it settles.
+    // When the hero shows no wordmark (brand.heroWordmark = false) there is no home to glide to:
+    // the wordmark stays where it was composed and fades as the iris opens from its x.
+    const noHome = !!document.querySelector('.hx--noname');
+    const home = S !== 1 && !noHome;
+    if (noHome && S !== 1) {
+      const [mx, my] = M(centre);
+      bg.style.setProperty('--cx', `${mx}px`);
+      bg.style.setProperty('--cy', `${my}px`);
+      iris.setAttribute('cx', String(mx));
+      iris.setAttribute('cy', String(my));
+    }
     const at = home ? 0.72 : 0.2;
     const out = gsap
       .timeline({ onComplete: done })
@@ -284,6 +297,7 @@ function sequence(root: HTMLElement, reveal: () => void, doneBase: () => void) {
         at,
       )
       .fromTo(iris, { opacity: 1 }, { opacity: 0, duration: 0.45, ease: 'power1.in' }, at + 0.45);
+    if (noHome) out.to(word, { opacity: 0, filter: 'blur(6px)', duration: 0.6, ease: 'power2.in' }, at + 0.15);
   };
 
   const tryHandoff = () => {

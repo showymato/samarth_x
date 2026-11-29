@@ -27,6 +27,10 @@ export const brand = {
   name: 'SamarthX',
   // the hero h1 is two words with the student illustration standing between them
   wordmark: ['samarth', 'x'] as [string, string],
+  // false: the big centred wordmark is not shown in the hero (the header carries the brand).
+  // The opening sequence still writes it, then fades it as the page opens. The h1 stays for
+  // screen readers and search, invisible.
+  heroWordmark: false,
   tagline: '{{TAGLINE}}',
   domain: '{{DOMAIN}}',
   url: 'https://{{DOMAIN}}/',
@@ -156,10 +160,7 @@ export const cta = {
 };
 
 export const hero = {
-  file: { dir: `${brand.name} /`, name: 'timetable_final_FINAL_v', ext: '.pdf', repo: 'prep' },
   status: 'scholarship test',
-  statusSub: `up to 50% off · ${scholarshipDate}`,
-  statusHref: '#start',
   ctaSecondary: `or the full plan at ${inr(P.starter.trial)} for 7 days`,
   ctaSecondaryHref: '#pricing',
   ctaNote: '15-min mentor call included · parents welcome',

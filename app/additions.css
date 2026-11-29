@@ -48,7 +48,6 @@
 
 /* ---------- hero: name fits two long words ---------- */
 .hx { --nf: clamp(44px, 9.4vw, 190px); }
-.hx__layer--design .hx__file-c { display: none; }
 .hx__ch { will-change: transform; }
 
 /* ---------- hero: cut-out figure (same layout as the original) ---------- */
@@ -122,7 +121,7 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 .js .npm__out p, .js .npm__run { opacity: 0; transform: translateY(8px); }
 .js .sl { transform: translateY(110%); }
 .js .hx__ch { opacity: 0; }
-.js .hx__bar > *, .js .hx__left, .js .hx__right, .js .hx__split, .js .hx__hint { opacity: 0; }
+.js .hx__left, .js .hx__right, .js .hx__split, .js .hx__hint { opacity: 0; }
 .js .hx__me { opacity: 0; }
 
 /* sticker with the photo on project cards */

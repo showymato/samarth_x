@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { qs, on, isFinePointer, copyText, toast, every, kolkataTime, qsa } from './utils';
-import { brand as person, hero } from '@/lib/content';
+import { brand as person } from '@/lib/content';
 
 /** Custom dot cursor that grows into a label over anything with data-cursor. */
 export function initCursor() {
@@ -67,7 +67,7 @@ export function flashCursor(text: string) {
   window.dispatchEvent(new CustomEvent('cursor:flash', { detail: text }));
 }
 
-/** Copy-email buttons, clocks and the "save" file button in the hero bar. */
+/** Copy-email buttons and the footer clock. */
 export function initSmallBits() {
   on(document, 'click', async (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-copy-email]');
@@ -89,17 +89,4 @@ export function initSmallBits() {
   tickClock();
   every(10_000, tickClock);
 
-  // "timetable_final_FINAL_v7.pdf" → every click saves a new version
-  let v = 7;
-  qsa('[data-file]').forEach((b) =>
-    on(b, 'click', () => {
-      v += 1;
-      qsa('[data-file-v]').forEach((el) => {
-        el.textContent = String(v);
-        gsap.fromTo(el, { yPercent: -60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'back.out(2)' });
-      });
-      flashCursor(`saved v${v}`);
-      toast(`saved as <b>${hero.file.name}${v}${hero.file.ext}</b>${v > 11 ? ' · this timetable is final. really.' : ''}`);
-    }),
-  );
 }
